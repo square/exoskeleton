@@ -46,11 +46,12 @@ func (cmd *executableCommand) Command(args ...string) *exec.Cmd {
 }
 
 // Exec invokes the executable with the given arguments and environment.
-// If this command has subcommands, it prints the module help instead.
+// If this command has subcommands and is given no arguments other than the
+// menu's own flags, it prints the module help instead.
 func (cmd *executableCommand) Exec(e *Entrypoint, args, env []string) error {
 	if cmds, err := cmd.Subcommands(); err != nil {
 		return err
-	} else if len(cmds) > 0 {
+	} else if _, rest := ParseMenuArgs(args); len(cmds) > 0 && len(rest) == 0 {
 		return e.printModuleHelp(cmd, args)
 	}
 	command := cmd.Command(args...)
