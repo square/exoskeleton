@@ -57,24 +57,36 @@ func (e *Entrypoint) buildModuleHelp(cmd Command, args []string) (string, error)
 		return "", err
 	}
 
-	opts := &MenuOptions{
-		HeadingFor: e.menuHeadingFor,
-		Template:   e.menuTemplate,
-	}
+	opts, _ := ParseMenuArgs(args)
+	opts.HeadingFor = e.menuHeadingFor
+	opts.Template = e.menuTemplate
 
-	for _, arg := range args {
-		if arg == "--" {
-			break
-		} else if arg == "--all" || arg == "-a" {
-			opts.Depth = -1
-		}
-	}
-
-	menu, errs := MenuFor(cmd, opts)
+	menu, errs := MenuFor(cmd, &opts)
 	for _, err := range errs {
 		e.onError(err)
 	}
 	return menu, nil
+}
+
+// ParseMenuArgs reads the flags a module's menu accepts (-a, --all; see
+// HelpHelp) from args. It returns the MenuOptions those flags select and the
+// arguments it did not consume, in their original order. Parsing stops at
+// "--": it and every argument after it are returned in rest.
+//
+// Only Depth is set in the returned MenuOptions; callers that build a menu
+// from it must set HeadingFor, SummaryFor and Template themselves.
+func ParseMenuArgs(args []string) (opts MenuOptions, rest []string) {
+	for i, arg := range args {
+		switch arg {
+		case "--":
+			return opts, append(rest, args[i:]...)
+		case "-a", "--all":
+			opts.Depth = -1
+		default:
+			rest = append(rest, arg)
+		}
+	}
+	return opts, rest
 }
 
 func printHelp(help string) {

@@ -29,3 +29,23 @@ func TestHelpForWithExecution(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, "USAGE: help from execution", help)
 }
+
+func TestParseMenuArgs(t *testing.T) {
+	for _, tc := range []struct {
+		args  []string
+		depth int
+		rest  []string
+	}{
+		{nil, 0, nil},
+		{[]string{"--all"}, -1, nil},
+		{[]string{"-a"}, -1, nil},
+		{[]string{"--verbose", "build"}, 0, []string{"--verbose", "build"}},
+		{[]string{"--verbose", "-a", "build"}, -1, []string{"--verbose", "build"}},
+		{[]string{"--", "--all"}, 0, []string{"--", "--all"}},
+		{[]string{"-a", "--", "x"}, -1, []string{"--", "x"}},
+	} {
+		opts, rest := ParseMenuArgs(tc.args)
+		assert.Equal(t, tc.depth, opts.Depth, tc.args)
+		assert.Equal(t, tc.rest, rest, tc.args)
+	}
+}
