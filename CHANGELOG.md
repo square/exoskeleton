@@ -5,6 +5,7 @@ All notable changes to this project will be documented in this file. See [conven
 ## [unreleased]
 
 - **chore(ci):** lock GitHub Actions workflow dependencies (#70)&nbsp;&nbsp;·&nbsp;&nbsp;[6865abe](https://github.com/square/exoskeleton/commit/6865abe84ca308c5466de99a70cc120b1f478253)
+- **chore(ci):** run actions.lock verify on every pull request (#71)&nbsp;&nbsp;·&nbsp;&nbsp;[2a83ab2](https://github.com/square/exoskeleton/commit/2a83ab20544af7b928e93f303d44386239211832)
 
 ## [2.6.0](https://github.com/square/exoskeleton/compare/v2.5.1..v2.6.0)&nbsp;&nbsp;·&nbsp;&nbsp;2026-11-04
 
