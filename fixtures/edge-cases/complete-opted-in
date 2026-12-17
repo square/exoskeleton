@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+# SUMMARY: Handles --complete
+# COMPLETE: true
+
+if [ "$1" = "--complete" ]; then
+  echo "alpha"
+  echo "beta"
+  echo ":4"
+  exit 0
+fi

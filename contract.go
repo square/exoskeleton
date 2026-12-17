@@ -226,6 +226,22 @@ func readSummaryFromShellScript(cmd *shellScriptCommand) (string, error) {
 	return summary, nil
 }
 
+// readCompleteFromShellScript reports whether the script opts in to completion
+// with the magic comment '# COMPLETE: true'.
+func readCompleteFromShellScript(cmd *shellScriptCommand) (bool, error) {
+	f, err := os.Open(cmd.path)
+	if err != nil {
+		return false, err
+	}
+	defer f.Close()
+
+	complete, err := getMessageFromMagicComments(f, "complete")
+	if err != nil {
+		return false, err
+	}
+	return complete == "true", nil
+}
+
 func readHelpFromShellScript(cmd *shellScriptCommand) (string, error) {
 	f, err := os.Open(cmd.path)
 	if err != nil {
@@ -263,6 +279,8 @@ func getMessageFromMagicComments(f *os.File, message string) (string, error) {
 		return getSummaryFromMagicComments(reader)
 	case "help":
 		return getHelpFromMagicComments(reader)
+	case "complete":
+		return getCompleteFromMagicComments(reader)
 	default:
 		panic("Unhandled message: " + message)
 	}
@@ -276,6 +294,21 @@ func getSummaryFromMagicComments(reader *bufio.Reader) (string, error) {
 		line, err = reader.ReadString('\n')
 		if strings.HasPrefix(line, "# SUMMARY:") {
 			return strings.TrimRight(strings.TrimPrefix(line[10:], " "), "\n"), nil
+		}
+		if err == io.EOF {
+			return "", nil
+		}
+		if err != nil {
+			return "", err
+		}
+	}
+}
+
+func getCompleteFromMagicComments(reader *bufio.Reader) (string, error) {
+	for {
+		line, err := reader.ReadString('\n')
+		if strings.HasPrefix(line, "# COMPLETE:") {
+			return strings.TrimSpace(strings.TrimPrefix(line, "# COMPLETE:")), nil
 		}
 		if err == io.EOF {
 			return "", nil

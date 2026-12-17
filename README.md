@@ -74,19 +74,22 @@ Subcommands can be either shell scripts or binaries.
 1. They MUST be executable.
 1. They SHOULD output help text to be displayed when the user invokes them with `--help`.
 1. They MAY respond to `--summary` by outputting a summary of their purpose to be displayed in a menu of commands.
-1. They MAY respond to `--complete <input>` by outputting a list of shell-completions for `<input>`.
+1. They MAY respond to `--complete <input>` by outputting a list of shell-completions for `<input>`. Shell scripts must also contain the magic comment `# COMPLETE: true`, or exoskeleton does not run them for completions.
 
 ### Help and Summary Text
 
 Compiled binaries should parse their arguments for the `--help` and `--summary` flags. They should do this early in execution before any expensive set up, write the text to standard out, and exit successfully.
 
-Shell scripts which start with the shebang (`#!`) may respond to `--help` and `--summary` flags or may choose to document themselves with magic comments (`# HELP: <help text follows>`, `# SUMMARY: <summary line follows>`). See [examples/hello_world/libexec/ls][ls] and [examples/hello_world/libexec/rm][rm] for examples.
+Shell scripts which start with the shebang (`#!`) may respond to `--help` and `--summary` flags or may choose to document themselves with magic comments (`# HELP: <help text follows>`, `# SUMMARY: <summary line follows>`). A shell script is only run to produce completions if it opts in with the magic comment `# COMPLETE: true` (see [Completions](#completions)). See [examples/hello_world/libexec/ls][ls] and [examples/hello_world/libexec/rm][rm] for examples.
 
 ### Completions
 
 Exoskeleton uses [shellcomp][shellcomp] (the API that Cobra developed) to separate shell-specific logic for implementing completions from the logic for producing the suggestions themselves.
 
 Shellcomp scripts invoke exoskeleton with `--complete <WHATEVER THE USER TYPED>` and expect to receive a list of suggestions on standard output.
+
+> [!IMPORTANT]
+> Exoskeleton completes a shell script by running it with `--complete`, and most scripts do not read their arguments, so it would run the script for real every time the user pressed Tab. A shell script (a file that starts with `#!`) is therefore only run for completions if it contains the magic comment `# COMPLETE: true`. Without it, exoskeleton suggests nothing for the script and lets the shell complete file names. Compiled binaries are not affected.
 
 > [!NOTE]
 > Imagine `git` is implemented with Exoskeleton.
