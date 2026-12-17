@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+# SUMMARY: Records that it ran and does not handle --complete
+
+touch "$EXOSKELETON_TEST_MARKER"
+echo "ran with: $*"
